@@ -5,6 +5,7 @@
 package first.robot;
 
 import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.GenericHID;
 import org.wpilib.driverstation.Joystick;
 import org.wpilib.driverstation.XboxController;
 import org.wpilib.framework.OpModeRobot;
@@ -37,6 +38,8 @@ public class Robot extends OpModeRobot {
   public final Joystick joystick;
   public final XboxController xboxController;
 
+ 
+
   /**
    * This function is run when the robot is first started up and should be used for any
    * initialization code.
@@ -51,12 +54,10 @@ public class Robot extends OpModeRobot {
 
     joystick = new Joystick(InputConstants.JOYSTICK_PORT);
     xboxController = new XboxController(InputConstants.XBOX_CONTROLLER_PORT);
+    
+    
     input = new Input(joystick, xboxController);
 
-
-
-    
-    
   }
 
   /** This function is called exactly once when the DS first connects. */

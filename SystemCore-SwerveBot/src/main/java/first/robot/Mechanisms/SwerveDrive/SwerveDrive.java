@@ -3,6 +3,7 @@ package first.robot.Mechanisms.SwerveDrive;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.sysid.SysIdRoutine;
 
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
@@ -17,6 +18,7 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.sysid.SysIdRoutineLog;
 import org.wpilib.telemetry.TelemetryTable;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
@@ -26,6 +28,9 @@ import first.robot.CustomTypes.RobotLog;
 import first.robot.CustomTypes.Math.Vector2;
 import first.robot.Mechanisms.Input.Input;
 
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Volts;
 
 
 
@@ -55,8 +60,7 @@ public class SwerveDrive implements Mechanism  {
   private final SwerveModule rightFrontSwerveModule = new SwerveModule(table,SwerveDriveConstants.RIGHT_FRONT_DRIVE_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS, "RF");
   private final SwerveModule rightRearSwerveModule  = new SwerveModule(table,SwerveDriveConstants.RIGHT_REAR_DRIVE_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,  "RR");
   private final SwerveModule leftRearSwerveModule   = new SwerveModule(table,SwerveDriveConstants.LEFT_REAR_DRIVE_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,   "LR");
-
-
+    
   // Gyro: provides the robot heading (yaw)
   Pigeon2 pigeon2Gyro;
 
@@ -75,6 +79,39 @@ public class SwerveDrive implements Mechanism  {
   /** When true, field-relative driving is disabled and the robot drives robot-relative instead. */
   private boolean flip;
   //#endregion
+
+  //#region SysID 
+  private final SysIdRoutine driveSysId = new SysIdRoutine(
+      SysIdRoutine.Config.defaults(),
+
+      new SysIdRoutine.SysIdMechanism(
+          volts -> {
+              double voltage = volts.in(Volts);
+
+              // Hold all steering modules straight
+              leftFrontSwerveModule.holdSteerAtZero();
+              rightFrontSwerveModule.holdSteerAtZero();
+              rightRearSwerveModule.holdSteerAtZero();
+              leftRearSwerveModule.holdSteerAtZero();
+
+              // Apply open-loop voltage to drive motors
+              leftFrontSwerveModule.setDriveVoltage(voltage);
+              rightFrontSwerveModule.setDriveVoltage(voltage);
+              rightRearSwerveModule.setDriveVoltage(voltage);
+              leftRearSwerveModule.setDriveVoltage(voltage);
+          },
+
+          log -> {
+              logModule(log, "drive-lf", leftFrontSwerveModule);
+              logModule(log, "drive-rf", rightFrontSwerveModule);
+              logModule(log, "drive-rr", rightRearSwerveModule);
+              logModule(log, "drive-lr", leftRearSwerveModule);
+          },
+
+          this,
+          "SwerveDrive"
+      )
+  );
 
   /** Creates the drivetrain. Field-relative driving is enabled by default. */
   public SwerveDrive(Pigeon2 pigeon2Gyro) {
@@ -131,7 +168,8 @@ public class SwerveDrive implements Mechanism  {
     // Robot-relative: "forward" is the direction the robot faces.
     ChassisVelocities speeds = new ChassisVelocities(xSpeed, ySpeed, rot);
 
-    if (!useFieldRelative) {speeds.toRobotRelative(getHeading());}
+    // if using field relative then we have to convert the movement into robot relative according to its heading
+    if (useFieldRelative) {speeds = speeds.toRobotRelative(getHeading());}
         
 
     // Convert chassis motion to a speed + angle for each wheel
@@ -273,6 +311,20 @@ public class SwerveDrive implements Mechanism  {
   //#endregion
 
 
-  
+  //#region Sysid
+  private static void logModule(SysIdRoutineLog log, String name, SwerveModule m) {
+    log.motor(name)
+        .voltage(Volts.of(m.getDriveAppliedVoltage()))
+        .linearPosition(Meters.of(m.getPosition().distance))
+        .linearVelocity(MetersPerSecond.of(m.getState().velocity));
+  }
 
+  public Command sysIdQuasistatic(SysIdRoutine.Direction direction) {
+      return driveSysId.quasistatic(direction);
+  }
+
+  public Command sysIdDynamic(SysIdRoutine.Direction direction) {
+      return driveSysId.dynamic(direction);
+  }
+  
 }
