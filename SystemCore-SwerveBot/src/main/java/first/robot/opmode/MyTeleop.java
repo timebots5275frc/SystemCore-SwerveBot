@@ -20,7 +20,7 @@ public class MyTeleop extends PeriodicOpMode {
 
     robot.swerveDrive.setDefaultCommand(robot.swerveDrive.driveCommand(robot.input));
     
-    robot.buttonBoard.button(ButtonConstants.TOGGLE_FIELD_RELATIVE).toggleOnTrue(Command.noRequirements(coroutine -> {robot.input.toggleFieldRelative();}).named("Toggle Field Relative"));
+    robot.buttonBoard.button(ButtonConstants.TOGGLE_FIELD_RELATIVE).onTrue(Command.noRequirements(coroutine -> {robot.input.toggleFieldRelative();}).named("Toggle Field Relative"));
   }
 
   @Override
