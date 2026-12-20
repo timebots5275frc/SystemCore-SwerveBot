@@ -38,7 +38,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
  * <p>The CANcoder zero offset is not applied in code; it must be set on the
  * CANcoder itself (e.g. in Phoenix Tuner X) with the wheel pointing straight forward.
  */
-public class SwerveModule implements Mechanism {
+public class SwerveModule{
 
     // ------------------------------------------------------------------ Hardware
     

@@ -1,5 +1,8 @@
 package first.robot.Mechanisms.SwerveDrive;
 
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+
 // Copyright (c) FIRST and other WPILib contributors.
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
@@ -17,8 +20,8 @@ import org.wpilib.telemetry.TelemetryTable;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
-import first.robot.RobotLog;
 import first.robot.Constants.SwerveDriveConstants;
+import first.robot.CustomTypes.RobotLog;
 import first.robot.CustomTypes.Math.Vector2;
 
 
@@ -33,7 +36,7 @@ import first.robot.CustomTypes.Math.Vector2;
  * states, module positions) uses the same order everywhere:
  * left front (LF), right front (RF), right rear (RR), left rear (LR).
  */
-public class SwerveDriveSubsystem {
+public class SwerveDrive implements Mechanism  {
 
   TelemetryTable table = RobotLog.table("SwerveDrive");
 
@@ -72,7 +75,7 @@ public class SwerveDriveSubsystem {
   //#endregion
 
   /** Creates the drivetrain. Field-relative driving is enabled by default. */
-  public SwerveDriveSubsystem(Pigeon2 pigeon2Gyro) {
+  public SwerveDrive(Pigeon2 pigeon2Gyro) {
     this.pigeon2Gyro = pigeon2Gyro;
     flip = false;
     
@@ -81,10 +84,12 @@ public class SwerveDriveSubsystem {
     //reset pigeon and odometry to 0 at startup
     resetPigeon();
     resetOdometry();
+
+    Scheduler.getDefault().addPeriodic(this::periodic);
   }
 
   /** Runs every loop: updates odometry and publishes the heading, positions, and pose. */
-  
+
   public void periodic() {
     updateOdometry();
 

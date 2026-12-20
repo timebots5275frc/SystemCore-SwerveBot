@@ -5,7 +5,18 @@
 package first.robot;
 
 import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.Joystick;
+import org.wpilib.driverstation.XboxController;
 import org.wpilib.framework.OpModeRobot;
+
+import com.ctre.phoenix6.hardware.Pigeon2;
+
+import first.robot.Constants.InputConstants;
+import first.robot.Constants.PigeonConstants;
+import first.robot.Constants.SwerveDriveConstants;
+import first.robot.CustomTypes.RobotLog;
+import first.robot.Mechanisms.Input.Input;
+import first.robot.Mechanisms.SwerveDrive.SwerveDrive;
 
 
 /**
@@ -17,7 +28,14 @@ import org.wpilib.framework.OpModeRobot;
  */
 public class Robot extends OpModeRobot {
 
-  private final Scheduler scheduler = Scheduler.getDefault();
+  private final Scheduler scheduler;
+
+  private final Pigeon2 pigeon;
+  private final SwerveDrive swerveDrive;
+  private final Input input;
+
+  private final Joystick joystick;
+  private final XboxController xboxController;
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -25,6 +43,15 @@ public class Robot extends OpModeRobot {
    */
   public Robot() {
     RobotLog.start();
+
+    scheduler = Scheduler.getDefault();
+
+    pigeon = new Pigeon2(PigeonConstants.PIGEON_2_ID, SwerveDriveConstants.DRIVE_CAN_BUS);
+    swerveDrive = new SwerveDrive(pigeon);
+
+    joystick = new Joystick(InputConstants.JOYSTICK_PORT);
+    xboxController = new XboxController(InputConstants.XBOX_CONTROLLER_PORT);
+    input = new Input(joystick, xboxController);
     
   }
 

@@ -1,4 +1,4 @@
-package first.robot;
+package first.robot.CustomTypes;
 
 import org.wpilib.datalog.BooleanLogEntry;
 import org.wpilib.driverstation.DriverStation;
