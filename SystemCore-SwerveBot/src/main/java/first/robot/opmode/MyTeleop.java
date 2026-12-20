@@ -4,9 +4,11 @@
 
 package first.robot.opmode;
 
+import org.wpilib.command3.Command;
 import org.wpilib.opmode.PeriodicOpMode;
 import org.wpilib.opmode.Teleop;
 import first.robot.Robot;
+import first.robot.Constants.ButtonConstants;
 
 @Teleop
 public class MyTeleop extends PeriodicOpMode {
@@ -18,6 +20,7 @@ public class MyTeleop extends PeriodicOpMode {
 
     robot.swerveDrive.setDefaultCommand(robot.swerveDrive.driveCommand(robot.input));
     
+    robot.buttonBoard.button(ButtonConstants.TOGGLE_FIELD_RELATIVE).toggleOnTrue(Command.noRequirements(coroutine -> {robot.input.toggleFieldRelative();}).named("Toggle Field Relative"));
   }
 
   @Override

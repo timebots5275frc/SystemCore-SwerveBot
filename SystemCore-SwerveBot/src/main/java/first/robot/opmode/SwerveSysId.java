@@ -1,6 +1,7 @@
 package first.robot.opmode;
 
 import first.robot.Robot;
+import first.robot.Constants.ButtonConstants;
 
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Utility;
@@ -12,25 +13,25 @@ public class SwerveSysId implements OpMode {
 
     public SwerveSysId(Robot robot) {
 
-        new Trigger(robot.xboxController::getAButton).whileTrue(
+        robot.buttonBoard.button(ButtonConstants.QUASI_FORWARD).whileTrue(
             robot.swerveDrive.sysIdQuasistatic(
                 SysIdRoutine.Direction.FORWARD
             )
         );
 
-        new Trigger(robot.xboxController::getBButton).whileTrue(
+        robot.buttonBoard.button(ButtonConstants.QUASI_REVERSE).whileTrue(
             robot.swerveDrive.sysIdQuasistatic(
                 SysIdRoutine.Direction.REVERSE
             )
         );
 
-        new Trigger(robot.xboxController::getXButton).whileTrue(
+        robot.buttonBoard.button(ButtonConstants.DYNAMIC_FORWARD).whileTrue(
             robot.swerveDrive.sysIdDynamic(
                 SysIdRoutine.Direction.FORWARD
             )
         );
 
-        new Trigger(robot.xboxController::getYButton).whileTrue(
+        robot.buttonBoard.button(ButtonConstants.DYNAMIC_REVERSE).whileTrue(
             robot.swerveDrive.sysIdDynamic(
                 SysIdRoutine.Direction.REVERSE
             )
