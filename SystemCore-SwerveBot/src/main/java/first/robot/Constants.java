@@ -3,6 +3,8 @@ package first.robot;
 import org.wpilib.hardware.bus.CANPort;
 import org.wpilib.math.geometry.Translation3d;
 
+import com.ctre.phoenix6.CANBus;
+
 import first.robot.CustomTypes.MotorData;
 import first.robot.CustomTypes.PID;
 import first.robot.Mechanisms.SwerveDrive.SwerveModuleLocations;
@@ -100,25 +102,27 @@ public class Constants {
       public static PID STEER_PID = new PID(0.012,0,0.0001,0.0001);//dont use only use PD and maybe some ks
       public static PID DRIVE_PID = new PID(0.00008,0,0,0.0001,kV_rpm,kA_rpm,0);//dont use I
 
-      public static final CANPort DRIVE_CAN_BUS = CANPort.CAN_S0;
+      public static final CANPort DRIVE_CAN_PORT = CANPort.CAN_S0;
+      public static final CANBus DRIVE_CAN_BUS = new CANBus(DRIVE_CAN_PORT);
+      
        
       //LEFT FRONT
-      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData LEFT_FRONT_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,2, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_FRONT_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,1, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int LEFT_FRONT_STEER_ENCODER_ID = 10;
 
       //LEFT REAR
-      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData LEFT_REAR_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,3, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData LEFT_REAR_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,4, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int LEFT_REAR_STEER_ENCODER_ID = 11;
       //RIGHT FRONT
-      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData RIGHT_FRONT_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,5, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_FRONT_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,6, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int RIGHT_FRONT_STEER_ENCODER_ID = 12;
 
       //RIGHT REAR
-      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
-      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_BUS,7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
+      public static final MotorData RIGHT_REAR_DRIVE_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,8, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, DRIVE_PID);
+      public static final MotorData RIGHT_REAR_STEER_MOTOR_DATA = new MotorData(DRIVE_CAN_PORT,7, DRIVE_FREE_LIMIT, DRIVE_STALL_LIMIT, STEER_PID);
       public static final int RIGHT_REAR_STEER_ENCODER_ID = 13;
      
     }
