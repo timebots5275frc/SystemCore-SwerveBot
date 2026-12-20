@@ -15,6 +15,9 @@ public class MyTeleop extends PeriodicOpMode {
   /** The Robot instance is passed into the opmode via the constructor. */
   public MyTeleop(Robot robot) {
     this.robot = robot;
+
+    robot.swerveDrive.setDefaultCommand(robot.swerveDrive.driveCommand(robot.input));
+    
   }
 
   @Override

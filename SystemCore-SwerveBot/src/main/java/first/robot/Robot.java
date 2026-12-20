@@ -28,14 +28,14 @@ import first.robot.Mechanisms.SwerveDrive.SwerveDrive;
  */
 public class Robot extends OpModeRobot {
 
-  private final Scheduler scheduler;
+  public final Scheduler scheduler;
 
-  private final Pigeon2 pigeon;
-  private final SwerveDrive swerveDrive;
-  private final Input input;
+  public final Pigeon2 pigeon;
+  public final SwerveDrive swerveDrive;
+  public final Input input;
 
-  private final Joystick joystick;
-  private final XboxController xboxController;
+  public final Joystick joystick;
+  public final XboxController xboxController;
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -52,6 +52,10 @@ public class Robot extends OpModeRobot {
     joystick = new Joystick(InputConstants.JOYSTICK_PORT);
     xboxController = new XboxController(InputConstants.XBOX_CONTROLLER_PORT);
     input = new Input(joystick, xboxController);
+
+
+
+    
     
   }
 

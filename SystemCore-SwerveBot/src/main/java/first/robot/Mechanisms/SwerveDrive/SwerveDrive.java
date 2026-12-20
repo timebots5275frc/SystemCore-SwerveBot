@@ -1,5 +1,6 @@
 package first.robot.Mechanisms.SwerveDrive;
 
+import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 
@@ -23,6 +24,7 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import first.robot.Constants.SwerveDriveConstants;
 import first.robot.CustomTypes.RobotLog;
 import first.robot.CustomTypes.Math.Vector2;
+import first.robot.Mechanisms.Input.Input;
 
 
 
@@ -103,17 +105,25 @@ public class SwerveDrive implements Mechanism  {
 
   //#region Driving
 
+  public Command driveCommand(Input input) {
+    return runRepeatedly(() -> {drive(input.getSquaredDriveInput().x, input.getSquaredDriveInput().y, input.getSquaredDriveTurn(), input.getFieldRelative());}).named("Drive Command");
+  }
+
   /**
    * Method to drive the robot using joystick info.
    *
-   * @param xSpeed        Speed of the robot in the x direction (forward), m/s.
-   * @param ySpeed        Speed of the robot in the y direction (sideways, left positive), m/s.
-   * @param rot           Angular rate of the robot (counter-clockwise positive), rad/s.
+   * @param xSpeed        Speed of the robot in the x direction (forward), Normalized (-1.0 -> 1.0).
+   * @param ySpeed        Speed of the robot in the y direction (sideways, left positive), (-1.0 -> 1.0).
+   * @param rot           Angular rate of the robot (counter-clockwise positive), (-1.0 -> 1.0).
    * @param fieldRelative Whether the provided x and y speeds are relative to the
    *                      field.
    */
   @SuppressWarnings("ParameterName")
   public void drive(double xSpeed, double ySpeed, double rot, boolean fieldRelative) {
+
+    xSpeed *= SwerveDriveConstants.MAX_DRIVE_SPEED;
+    ySpeed *= SwerveDriveConstants.MAX_DRIVE_SPEED;
+    rot *= SwerveDriveConstants.MAX_TWIST_RATE;
     // Field-relative driving can be overridden by the flip toggle (see flipFieldRelative())
     boolean useFieldRelative = fieldRelative && !flip;
 
@@ -256,13 +266,13 @@ public class SwerveDrive implements Mechanism  {
   public double getGyroYawInDegrees() { return pigeon2Gyro.getYaw().getValueAsDouble(); }
   //#endregion
 
-  //#region Trajectories
-
 
   public SwerveDriveKinematics getKinematics() {
     return kinematics;
   }
   //#endregion
 
+
+  
 
 }
