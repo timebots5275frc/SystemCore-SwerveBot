@@ -5,6 +5,7 @@
 package first.robot;
 
 import org.wpilib.command3.Scheduler;
+import org.wpilib.driverstation.GenericHID;
 import org.wpilib.driverstation.Joystick;
 import org.wpilib.driverstation.XboxController;
 import org.wpilib.framework.OpModeRobot;
@@ -15,6 +16,7 @@ import first.robot.Constants.InputConstants;
 import first.robot.Constants.PigeonConstants;
 import first.robot.Constants.SwerveDriveConstants;
 import first.robot.CustomTypes.RobotLog;
+import first.robot.Mechanisms.Input.ButtonBoard;
 import first.robot.Mechanisms.Input.Input;
 import first.robot.Mechanisms.SwerveDrive.SwerveDrive;
 
@@ -36,6 +38,8 @@ public class Robot extends OpModeRobot {
 
   public final Joystick joystick;
   public final XboxController xboxController;
+  public final ButtonBoard buttonBoard;
+ 
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -43,6 +47,7 @@ public class Robot extends OpModeRobot {
    */
   public Robot() {
     RobotLog.start();
+    
 
     scheduler = Scheduler.getDefault();
 
@@ -51,12 +56,10 @@ public class Robot extends OpModeRobot {
 
     joystick = new Joystick(InputConstants.JOYSTICK_PORT);
     xboxController = new XboxController(InputConstants.XBOX_CONTROLLER_PORT);
+    buttonBoard = new ButtonBoard(InputConstants.BUTTON_BOARD_PORT);
+    
     input = new Input(joystick, xboxController);
 
-
-
-    
-    
   }
 
   /** This function is called exactly once when the DS first connects. */
