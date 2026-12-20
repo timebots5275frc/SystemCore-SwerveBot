@@ -4,7 +4,9 @@
 
 package first.robot;
 
+import org.wpilib.command3.Scheduler;
 import org.wpilib.framework.OpModeRobot;
+
 
 /**
  * The methods in this class are called automatically as described in the OpModeRobot documentation.
@@ -14,11 +16,17 @@ import org.wpilib.framework.OpModeRobot;
  * project.
  */
 public class Robot extends OpModeRobot {
+
+  private final Scheduler scheduler = Scheduler.getDefault();
+
   /**
    * This function is run when the robot is first started up and should be used for any
    * initialization code.
    */
-  public Robot() {}
+  public Robot() {
+    RobotLog.start();
+    
+  }
 
   /** This function is called exactly once when the DS first connects. */
   @Override
@@ -30,4 +38,18 @@ public class Robot extends OpModeRobot {
    */
   @Override
   public void nonePeriodic() {}
+
+  @Override
+  public void robotPeriodic() {
+       final long loopStart = System.nanoTime();
+
+        /*
+         * Runs everything: reads the buttons, runs each scheduled command for one step, and
+         * calls every periodic that a mechanism registered (which is where their logging is).
+         */
+        scheduler.run();
+
+        /* LOGGING: robot-wide numbers, last, so the loop time covers the whole loop's work */
+        RobotLog.periodic((System.nanoTime() - loopStart) / 1e6);      // nanoseconds -> milliseconds
+  }
 }
