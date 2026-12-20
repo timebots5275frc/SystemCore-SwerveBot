@@ -13,10 +13,11 @@ import org.wpilib.math.kinematics.SwerveDriveKinematics;
 import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
-
+import org.wpilib.telemetry.TelemetryTable;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
+import first.robot.RobotLog;
 import first.robot.Constants.SwerveDriveConstants;
 import first.robot.CustomTypes.Math.Vector2;
 
@@ -34,6 +35,8 @@ import first.robot.CustomTypes.Math.Vector2;
  */
 public class SwerveDriveSubsystem {
 
+  TelemetryTable table = RobotLog.table("SwerveDrive");
+
   //#region Hardware and kinematics (field initialization order matters, don't reorder)
 
   // Wheel positions relative to the robot center (meters, +X forward, +Y left)
@@ -43,10 +46,10 @@ public class SwerveDriveSubsystem {
   private final Translation2d leftRearWheelLocation   = new Translation2d(SwerveDriveConstants.ROBOT_SWERVE_LOCATIONS.LEFT_REAR_WHEEL_X,   SwerveDriveConstants.ROBOT_SWERVE_LOCATIONS.LEFT_REAR_WHEEL_Y);
 
   // The four modules (drive motor data, steer motor data, steer encoder CAN ID, name)
-  private final SwerveModule leftFrontSwerveModule  = new SwerveModule(SwerveDriveConstants.LEFT_FRONT_DRIVE_MOTOR_DATA,  SwerveDriveConstants.LEFT_FRONT_STEER_MOTOR_DATA,  SwerveDriveConstants.LEFT_FRONT_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,  "LF");
-  private final SwerveModule rightFrontSwerveModule = new SwerveModule(SwerveDriveConstants.RIGHT_FRONT_DRIVE_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS, "RF");
-  private final SwerveModule rightRearSwerveModule  = new SwerveModule(SwerveDriveConstants.RIGHT_REAR_DRIVE_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,  "RR");
-  private final SwerveModule leftRearSwerveModule   = new SwerveModule(SwerveDriveConstants.LEFT_REAR_DRIVE_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,   "LR");
+  private final SwerveModule leftFrontSwerveModule  = new SwerveModule(table,SwerveDriveConstants.LEFT_FRONT_DRIVE_MOTOR_DATA,  SwerveDriveConstants.LEFT_FRONT_STEER_MOTOR_DATA,  SwerveDriveConstants.LEFT_FRONT_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,  "LF");
+  private final SwerveModule rightFrontSwerveModule = new SwerveModule(table,SwerveDriveConstants.RIGHT_FRONT_DRIVE_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_MOTOR_DATA, SwerveDriveConstants.RIGHT_FRONT_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS, "RF");
+  private final SwerveModule rightRearSwerveModule  = new SwerveModule(table,SwerveDriveConstants.RIGHT_REAR_DRIVE_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_MOTOR_DATA,  SwerveDriveConstants.RIGHT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,  "RR");
+  private final SwerveModule leftRearSwerveModule   = new SwerveModule(table,SwerveDriveConstants.LEFT_REAR_DRIVE_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_MOTOR_DATA,   SwerveDriveConstants.LEFT_REAR_STEER_ENCODER_ID, SwerveDriveConstants.DRIVE_CAN_BUS,   "LR");
 
 
   // Gyro: provides the robot heading (yaw)
@@ -85,11 +88,11 @@ public class SwerveDriveSubsystem {
   public void periodic() {
     updateOdometry();
 
-    // SmartDashboard.putNumber("Swerve/Heading", getHeading().getDegrees());
-    // SmartDashboard.putString("Swerve/positions", currentSwerveModulePositions[0].distanceMeters + " " + currentSwerveModulePositions[1].distanceMeters + " " + currentSwerveModulePositions[2].distanceMeters + " " + currentSwerveModulePositions[3].distanceMeters + " ");
-    // SmartDashboard.putNumber("Swerve/left front pos", currentSwerveModulePositions[0].distanceMeters);
-    // SmartDashboard.putString("Swerve/Odometry Pos", getOdometryPosition().toString());
-    // SmartDashboard.putString("Swerve/Odometry Rot", m_odometry.getPoseMeters().getRotation().toString());
+    table.log("Heading", getHeading().getDegrees());
+    table.log("positions", currentSwerveModulePositions[0].distance + " " + currentSwerveModulePositions[1].distance + " " + currentSwerveModulePositions[2].distance + " " + currentSwerveModulePositions[3].distance + " ");
+    table.log("left front pos", currentSwerveModulePositions[0].distance);
+    table.log("Odometry Pos", getOdometryPosition().toString());
+    table.log("Odometry Rot", m_odometry.getPose().getRotation().toString());
     
 
   
@@ -115,7 +118,7 @@ public class SwerveDriveSubsystem {
     // Robot-relative: "forward" is the direction the robot faces.
     ChassisVelocities speeds = new ChassisVelocities(xSpeed, ySpeed, rot);
 
-    if (!fieldRelative) {speeds.toRobotRelative(getHeading());}
+    if (!useFieldRelative) {speeds.toRobotRelative(getHeading());}
         
 
     // Convert chassis motion to a speed + angle for each wheel
