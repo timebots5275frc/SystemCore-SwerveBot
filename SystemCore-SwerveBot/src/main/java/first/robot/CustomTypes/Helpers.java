@@ -47,28 +47,32 @@ public class Helpers {
      *         m.getMotorController().setSetpoint(90, SparkMax.ControlType.kPosition);
      *
      * @param data                     ID, current limits, and PID gains (gains must be POSITION gains)
-     * @param positionConversionFactor units per motor rotation (e.g. wheel degrees per motor rotation)
+     * @param positionConversionFactor  DOES NOT CHANGE UNITS FOR ENCODER, ONLY FOR WRAP AROUND; units per motor rotation (e.g. wheel degrees per motor rotation)
      * @param inverted                 whether to invert the motor (also flips the built-in encoder's sign)
      * @param wrapMin                  lowest value of the wrapping range, in the converted units (e.g. -180)
      * @param wrapMax                  highest value of the wrapping range, in the converted units (e.g. 180)
      */
-    public static MotorAndController<SparkMax> InstantiateMaxPosition(MotorData data, double positionConversionFactor, boolean inverted, double wrapMin, double wrapMax) {
-        SparkMax motor = new SparkMax(data.getCANBus(),data.getID(), SparkLowLevel.MotorType.kBrushless);
+    public static MotorAndController<SparkMax> InstantiateMaxPosition( MotorData data, double positionConversionFactor, boolean inverted, double wrapMin, double wrapMax) {
+
+        SparkMax motor = new SparkMax( data.getCANBus(), data.getID(), SparkLowLevel.MotorType.kBrushless);
 
         SparkMaxConfig config = data.applyTo(new SparkMaxConfig());
+
         config.inverted(inverted);
 
-        // Make the built-in encoder report the converted units instead of motor rotations
-        config.encoder.positionConversionFactor(positionConversionFactor);
+        // REVLib 2027 uses raw motor rotations.
+        // Convert the wrapping range from degrees to motor rotations.
+        double wrapMinRotations = wrapMin / positionConversionFactor;
+        double wrapMaxRotations = wrapMax / positionConversionFactor;
 
-        // Feedback is the primary (built-in) encoder, which is the default for a brushless motor
         config.closedLoop
             .outputRange(-1, 1)
-            .positionWrappingEnabled(true)             // take the shortest path around the circle
-            .positionWrappingInputRange(wrapMin, wrapMax);
+            .positionWrappingEnabled(true)
+            .positionWrappingInputRange(wrapMinRotations,wrapMaxRotations);
 
-        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        return new MotorAndController<SparkMax>(motor, motor.getClosedLoopController());
+        motor.configure( config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        return new MotorAndController<SparkMax>(motor,motor.getClosedLoopController());
     }
 
     /**
@@ -81,28 +85,32 @@ public class Helpers {
      *         m.getMotorController().setSetpoint(90, SparkMax.ControlType.kPosition);
      *
      * @param data                     ID, current limits, and PID gains (gains must be POSITION gains)
-     * @param positionConversionFactor units per motor rotation (e.g. wheel degrees per motor rotation)
+     * @param positionConversionFactor  DOES NOT CHANGE UNITS FOR ENCODER, ONLY FOR WRAP AROUND; units per motor rotation (e.g. wheel degrees per motor rotation)
      * @param inverted                 whether to invert the motor (also flips the built-in encoder's sign)
      * @param wrapMin                  lowest value of the wrapping range, in the converted units (e.g. -180)
      * @param wrapMax                  highest value of the wrapping range, in the converted units (e.g. 180)
      */
-    public static MotorAndController<SparkFlex> InstantiateFlexPosition(MotorData data, double positionConversionFactor, boolean inverted, double wrapMin, double wrapMax) {
-        SparkFlex motor = new SparkFlex(data.getCANBus(), data.getID(), SparkLowLevel.MotorType.kBrushless);
+    public static MotorAndController<SparkFlex> InstantiateFlexPosition( MotorData data, double positionConversionFactor, boolean inverted, double wrapMin, double wrapMax) {
+
+        SparkFlex motor = new SparkFlex( data.getCANBus(), data.getID(), SparkLowLevel.MotorType.kBrushless);
 
         SparkFlexConfig config = data.applyTo(new SparkFlexConfig());
+
         config.inverted(inverted);
 
-        // Make the built-in encoder report the converted units instead of motor rotations
-        config.encoder.positionConversionFactor(positionConversionFactor);
+        // REVLib 2027 uses raw motor rotations.
+        // Convert the wrapping range from degrees to motor rotations.
+        double wrapMinRotations = wrapMin / positionConversionFactor;
+        double wrapMaxRotations = wrapMax / positionConversionFactor;
 
-        // Feedback is the primary (built-in) encoder, which is the default for a brushless motor
         config.closedLoop
             .outputRange(-1, 1)
-            .positionWrappingEnabled(true)             // take the shortest path around the circle
-            .positionWrappingInputRange(wrapMin, wrapMax);
+            .positionWrappingEnabled(true)
+            .positionWrappingInputRange(wrapMinRotations,wrapMaxRotations);
 
-        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
-        return new MotorAndController<SparkFlex>(motor, motor.getClosedLoopController());
+        motor.configure( config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        return new MotorAndController<SparkFlex>(motor,motor.getClosedLoopController());
     }
 
     /** Creates a SparkMax that follows leader. Leader is NOT touched. */
