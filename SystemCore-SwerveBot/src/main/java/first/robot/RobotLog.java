@@ -12,6 +12,8 @@ import org.wpilib.telemetry.TelemetryTable;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.SignalLogger;
 
+import first.robot.Constants.SwerveDriveConstants;
+
 /**
  * Everything about logging, in one place. Robot.java calls {@link #start()} once and
  * {@link #periodic(double)} every loop; the rest of the code logs through {@link #table(String)}
@@ -74,8 +76,17 @@ import com.ctre.phoenix6.SignalLogger;
 public final class RobotLog {
     private RobotLog() {}
 
+
+     
     private static final TelemetryTable systemStats = Telemetry.getTable("SystemStats");
+    private static final TelemetryTable canStats = systemStats.getTable("CANBus");
     private static final TelemetryTable robot = Telemetry.getTable("Robot");
+
+    /** The CAN bus whose health is logged under SystemStats/CANBus */
+    private static final CANBus driveCanBus = SwerveDriveConstants.DRIVE_CAN_BUS;
+    /** Reading the bus status isn't free, so do it every 5th loop (10 times a second) */
+    private static final int CAN_STATUS_EVERY_N_LOOPS = 5;
+    private static int loopCount = 0;
 
     private static boolean started = false;
 
@@ -165,10 +176,14 @@ public final class RobotLog {
         systemStats.log("BrownedOut", RobotController.isBrownedOut());
         systemStats.log("CPUTemp (C)", RobotController.getCPUTemp());
 
-        /*
-         * TODO (season): add robot-wide values here as they come up, for example which auto was
-         * picked or whether the robot is in a "manual override" mode. Mechanism values belong in
-         * the mechanism.
-         */
+        if (loopCount++ % CAN_STATUS_EVERY_N_LOOPS == 0) {
+            final var status = driveCanBus.getStatus();
+            // (double): RAIDLogs only reads this entry as a double, and Phoenix gives a float
+            canStats.log("Utilization", (double) status.BusUtilization);       // 0 to 1
+            canStats.log("OffCount", status.BusOffCount);
+            canStats.log("ReceiveErrorCount", status.REC);
+            canStats.log("TransmitErrorCount", status.TEC);
+        }
+
     }
 }

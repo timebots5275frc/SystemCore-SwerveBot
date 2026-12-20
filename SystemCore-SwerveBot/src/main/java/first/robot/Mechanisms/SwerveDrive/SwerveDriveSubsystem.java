@@ -93,9 +93,7 @@ public class SwerveDriveSubsystem {
     table.log("left front pos", currentSwerveModulePositions[0].distance);
     table.log("Odometry Pos", getOdometryPosition().toString());
     table.log("Odometry Rot", m_odometry.getPose().getRotation().toString());
-    
-
-  
+   
   }
 
   //#region Driving

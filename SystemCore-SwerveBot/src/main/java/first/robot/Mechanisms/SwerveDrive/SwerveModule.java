@@ -68,7 +68,7 @@ public class SwerveModule implements Mechanism {
      */
     public SwerveModule(TelemetryTable table,MotorData driveMotorData, MotorData steerMotorData, int steerEncoderId, CANBus steerEncoderBus, String n) {
         this.name = n;
-        this.table = table;
+        this.table = table.getTable(n);
         // Absolute steering angle encoder
         steerAngleEncoder = new CANcoder(steerEncoderId, steerEncoderBus);
 
@@ -167,20 +167,20 @@ public class SwerveModule implements Mechanism {
         if (logValues) {
             //Drive
             double driveSpeed = driveMotor.getEncoder().getVelocity().get();
-            table.log(name + "/DriveSpeedMetersPerSecond", state.velocity);
-            table.log(name + "/DriveMotorRpmCommand", driveMotorRpm);
-            table.log(name + "/DriveMotorSpeed", driveSpeed);
+            table.log("DriveSpeedMetersPerSecond", state.velocity);
+            table.log("DriveMotorRpmCommand", driveMotorRpm);
+            table.log("DriveMotorSpeed", driveSpeed);
             
             //Steer
                 //Target
-            table.log(name + "/SteerTargetDeg", state.angle.getDegrees());
-            table.log(name + "/SteerTargetRot", state.angle.getRotations());
-            table.log(name + "/SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
+            table.log("SteerTargetDeg", state.angle.getDegrees());
+            table.log("SteerTargetRot", state.angle.getRotations());
+            table.log("SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
                 //SparkMax Encoder
-            table.log(name + "/SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition().get(), -180, 180));
+            table.log("SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition().get(), -180, 180));
                 //CANcoder
-            table.log(name + "/SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
-            table.log(name + "/SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
+            table.log("SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+            table.log("SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
         }
 
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
