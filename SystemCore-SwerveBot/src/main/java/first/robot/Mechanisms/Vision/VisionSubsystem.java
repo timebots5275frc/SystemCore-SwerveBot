@@ -15,10 +15,12 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.telemetry.TelemetryTable;
 
 import com.ctre.phoenix6.hardware.Pigeon2;
 
 import first.robot.Constants.VisionConstants;
+import first.robot.CustomTypes.RobotLog;
 import first.robot.CustomTypes.Math.Vector3;
 
 
@@ -56,6 +58,8 @@ public class VisionSubsystem {
   // Raw data
   private int aprilTagID = -1;
   private double horizontalOffset = 0.0; //degrees from crosshair to target; positive means target is to the right
+  private boolean ledOn = false;
+
 
   // Rolling buffers + averages
   private final ArrayList<Vector3> tagPosValues = new ArrayList<>();
@@ -70,9 +74,12 @@ public class VisionSubsystem {
   /** For use in triggers/commands, e.g. new Trigger(vision.hasValidData). */
   public final BooleanSupplier hasValidData = this::hasValidData;
 
+  private TelemetryTable table = RobotLog.table("Vision");
+
 
   public VisionSubsystem(Pigeon2 gyro) {
     this.gyro = gyro;
+    setLEDs(false);
     Scheduler.getDefault().addPeriodic(this::periodic);
   }
 
@@ -258,12 +265,12 @@ public class VisionSubsystem {
    */
   private void logData() {
     boolean valid = hasValidData();
-    SmartDashboard.putString("Vision/AprilTag ID", valid ? String.valueOf(aprilTagID) : "None");
-    SmartDashboard.putString("Vision/Tag pos (robot space)", valid ? avgTagPos.toString(3) : "N/A");
-    SmartDashboard.putString("Vision/Tag rot (robot space)", valid ? avgTagRot.toString(3) : "N/A");
-    SmartDashboard.putString("Vision/Robot pos (field space)", valid ? avgRobotPos.toString(3) : "N/A");
-    SmartDashboard.putString("Vision/Robot rot (field space)", valid ? avgRobotRot.toString(3) : "N/A");
-    SmartDashboard.putNumber("Vision/Horizontal offset", horizontalOffset);
+    table.log("AprilTag ID", valid ? String.valueOf(aprilTagID) : "None");
+    table.log("Tag pos (robot space)", valid ? avgTagPos.toString(3) : "N/A");
+    table.log("Tag rot (robot space)", valid ? avgTagRot.toString(3) : "N/A");
+    table.log("Robot pos (field space)", valid ? avgRobotPos.toString(3) : "N/A");
+    table.log("Robot rot (field space)", valid ? avgRobotRot.toString(3) : "N/A");
+    table.log("Horizontal offset", horizontalOffset);
   }
 
   // ----------------------------------------------------------------- Control
@@ -274,7 +281,12 @@ public class VisionSubsystem {
    * @param on true to force the LEDs on, false to force them off
    */
   public void setLEDs(boolean on) {
+    ledOn = on;
     limelight.getEntry("ledMode").setNumber(on ? 3 : 1);
+  }
+
+  public void toggleLEDs() {
+    setLEDs(!ledOn);
   }
 
   // ----------------------------------------------------------------- Getters 

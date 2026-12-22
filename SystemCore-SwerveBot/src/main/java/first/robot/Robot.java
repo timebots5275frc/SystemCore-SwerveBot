@@ -16,9 +16,11 @@ import first.robot.Constants.InputConstants;
 import first.robot.Constants.PigeonConstants;
 import first.robot.Constants.SwerveDriveConstants;
 import first.robot.CustomTypes.RobotLog;
+import first.robot.Mechanisms.GlobalPose.SwerveGlobalRobotPoseEstimatorSubsystem;
 import first.robot.Mechanisms.Input.ButtonBoard;
 import first.robot.Mechanisms.Input.Input;
 import first.robot.Mechanisms.SwerveDrive.SwerveDrive;
+import first.robot.Mechanisms.Vision.VisionSubsystem;
 
 
 /**
@@ -39,6 +41,10 @@ public class Robot extends OpModeRobot {
   public final Joystick joystick;
   public final XboxController xboxController;
   public final ButtonBoard buttonBoard;
+
+  public final VisionSubsystem vision;
+
+  public final SwerveGlobalRobotPoseEstimatorSubsystem poseEstimator;
  
 
   /**
@@ -59,6 +65,10 @@ public class Robot extends OpModeRobot {
     buttonBoard = new ButtonBoard(InputConstants.BUTTON_BOARD_PORT);
     
     input = new Input(joystick, xboxController);
+
+    vision = new VisionSubsystem(pigeon);
+
+    poseEstimator = new SwerveGlobalRobotPoseEstimatorSubsystem(vision, pigeon, swerveDrive.getKinematics(), () -> swerveDrive.getModulePositions());
 
   }
 
