@@ -160,7 +160,7 @@ public class SwerveDrive implements Mechanism  {
 
     xSpeed *= SwerveDriveConstants.MAX_DRIVE_SPEED;
     ySpeed *= SwerveDriveConstants.MAX_DRIVE_SPEED;
-    rot *= SwerveDriveConstants.MAX_TWIST_RATE;
+    rot *= SwerveDriveConstants.MAX_TWIST_RATE * -1;
     // Field-relative driving can be overridden by the flip toggle (see flipFieldRelative())
     boolean useFieldRelative = fieldRelative && !flip;
 

@@ -92,7 +92,7 @@ public class SwerveModule{
 
         // Wait (briefly) for the CANcoder's first reading, then seed the steer motor's encoder with it.
         // Without the wait, a not-yet-published reading of 0 would start every wheel misaligned.
-        steerAngleEncoder.getAbsolutePosition().waitForUpdate(0.25);
+        steerAngleEncoder.getAbsolutePosition().waitForUpdate(1);
         resyncSteerEncoder();
     }
 
