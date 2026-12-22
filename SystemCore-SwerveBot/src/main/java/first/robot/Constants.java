@@ -102,7 +102,7 @@ public class Constants {
       //PIDS
       public static PID STEER_PID = new PID(0.004,0,0.0001,0.0001);//dont use only use PD and maybe some ks
 
-      public static PID DRIVE_PID = new PID(0.00008,0,0,0.1234,3.2281, 0.37627,0);//dont use I
+      public static PID DRIVE_PID = new PID(0.000005,0,0,0.1234,3.2281, 0.37627,0);//dont use I
 
       public static final CANPort DRIVE_CAN_PORT = CANPort.CAN_S0;
       public static final CANBus DRIVE_CAN_BUS = new CANBus(DRIVE_CAN_PORT);
