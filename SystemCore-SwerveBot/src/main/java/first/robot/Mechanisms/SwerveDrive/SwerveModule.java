@@ -62,6 +62,11 @@ public class SwerveModule{
     //#region Setup ------------------------------------------------------------------ Setup
     private TelemetryTable table;
 
+
+    private double driveMotorRpm =0;
+    private SwerveModuleVelocity state = new SwerveModuleVelocity();
+    private SwerveModuleVelocity desiredState = new SwerveModuleVelocity();
+
     /**
      * @param driveMotorData motor configuration (ID, limits, PID) for the drive motor
      * @param steerMotorData motor configuration (ID, limits, PID) for the steer motor
@@ -149,7 +154,7 @@ public class SwerveModule{
      * @param logValues    true to publish debugging values to SmartDashboard
      */
     public void setDesiredState(SwerveModuleVelocity desiredState, boolean logValues) {
-
+        this.desiredState = desiredState;
         Rotation2d currentAngle = getSteerAngle();
 
         // Copy first, because optimize() modifies the object it's called on
@@ -164,26 +169,7 @@ public class SwerveModule{
         steerMotorPositionController.setSetpoint(state.angle.getDegrees(), SparkMax.ControlType.kPosition);
 
         // Driving: convert wheel speed (m/s) to motor RPM
-        double driveMotorRpm = driveRpmFromSpeed(state.velocity);
-
-        if (logValues) {
-            //Drive
-            double driveSpeed = driveMotor.getEncoder().getVelocity().get();
-            table.log("DriveSpeedMetersPerSecond", state.velocity);
-            table.log("DriveMotorRpmCommand", driveMotorRpm);
-            table.log("DriveMotorSpeed", driveSpeed);
-            
-            //Steer
-                //Target
-            table.log("SteerTargetDeg", state.angle.getDegrees());
-            table.log("SteerTargetRot", state.angle.getRotations());
-            table.log("SteerDesiredState",desiredState.angle.getDegrees()); // before optimization
-                //SparkMax Encoder
-            table.log("SteerMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition().get(), -180, 180));
-                //CANcoder
-            table.log("SteerCANDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
-            table.log("SteerCANPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
-        }
+        driveMotorRpm = driveRpmFromSpeed(state.velocity);
 
         driveMotorController.setSetpoint(driveMotorRpm, SparkMax.ControlType.kVelocity);
     }
@@ -243,4 +229,24 @@ public class SwerveModule{
     }
 
     //#endregion    
+
+    public void periodic() {
+
+        //Drive
+        table.log("Drive/OptimizedDriveMPS", state.velocity);
+        table.log("Drive/CommandedDriveMPS", driveMotorRpm);
+        table.log("Drive/VelocityMPS", driveMotor.getEncoder().getVelocity().get());
+        
+        //Steer
+            //Target
+        table.log("Steer/TargetDeg", state.angle.getDegrees());
+        table.log("Steer/TargetRot", state.angle.getRotations());
+        table.log("Steer/UnoptimizedTargetDeg",desiredState.angle.getDegrees()); // before optimization
+            //SparkMax Encoder
+        table.log("Steer/SparkMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition().get(), -180, 180));
+            //CANcoder
+        table.log("Steer/CANCODERDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
+        table.log("Steer/CANCODERPos", steerAngleEncoder.getAbsolutePosition().getValueAsDouble());
+
+    }
 }

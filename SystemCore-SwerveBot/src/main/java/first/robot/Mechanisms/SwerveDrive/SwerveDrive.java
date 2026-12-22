@@ -137,7 +137,11 @@ public class SwerveDrive implements Mechanism  {
     table.log("left front pos", currentSwerveModulePositions[0].distance);
     table.log("Odometry Pos", getOdometryPosition().toString());
     table.log("Odometry Rot", m_odometry.getPose().getRotation().toString());
-   
+    
+    leftFrontSwerveModule.periodic();
+    leftRearSwerveModule.periodic();
+    rightFrontSwerveModule.periodic();
+    rightRearSwerveModule.periodic();
   }
 
   //#region Driving
