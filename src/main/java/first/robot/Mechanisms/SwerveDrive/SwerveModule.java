@@ -242,7 +242,7 @@ public class SwerveModule{
         table.log("Steer/TargetDeg", state.angle.getDegrees());
         table.log("Steer/TargetRot", state.angle.getRotations());
         table.log("Steer/UnoptimizedTargetDeg",desiredState.angle.getDegrees()); // before optimization
-            //SparkMax Encoder
+            //SparkMax QuadratureEncoder
         table.log("Steer/SparkMaxDeg", MathUtil.inputModulus(steerMotor.getEncoder().getPosition().get(), -180, 180));
             //CANcoder
         table.log("Steer/CANCODERDeg", steerAngleEncoder.getAbsolutePosition().getValueAsDouble() * 360);
