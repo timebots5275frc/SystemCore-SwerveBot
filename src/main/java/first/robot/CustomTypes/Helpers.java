@@ -13,7 +13,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
-@SuppressWarnings("removal")
+
 public class Helpers {
 
     //#region Motor Instantiation

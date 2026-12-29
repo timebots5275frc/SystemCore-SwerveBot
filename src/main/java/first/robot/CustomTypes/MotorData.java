@@ -4,6 +4,7 @@ import org.wpilib.hardware.bus.CANPort;
 
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkExtendedConfig;
 
 public class MotorData {
     private int ID;
@@ -33,14 +34,14 @@ public class MotorData {
     public void setCANBus(CANPort canBus) {this.canBus = canBus;}
 
     /** Current limit + idle mode only (used for followers). */
-    public <C extends SparkBaseConfig> C applyBaseTo(C config) {
+    public <C extends SparkExtendedConfig> C applyBaseTo(C config) {
         config.smartCurrentLimit(STALL_LIMIT, FREE_LIMIT);
         config.idleMode(IdleMode.kBrake);
         return config;
     }
 
     /** Everything a leader / standalone motor needs: limits, idle mode, and gains. */
-    public <C extends SparkBaseConfig> C applyTo(C config) {
+    public <C extends SparkExtendedConfig> C applyTo(C config) {
         applyBaseTo(config);
         pid.applyTo(config);
         return config;
