@@ -176,18 +176,14 @@ public class SwerveDrive implements Mechanism  {
     if (useFieldRelative) {speeds = speeds.toRobotRelative(getHeading());}
         
 
-    // Convert chassis motion to a speed + angle for each wheel
-    SwerveModuleVelocity[] swerveModuleStates = kinematics.toSwerveModuleVelocities(speeds);
-
     // If any wheel would exceed the max speed, scale all of them down together
-    SwerveDriveKinematics.desaturateWheelVelocities(swerveModuleStates, SwerveDriveConstants.MAX_DRIVE_SPEED);
+    SwerveModuleVelocity[] swerveModuleState = SwerveDriveKinematics.desaturateWheelVelocities(kinematics.toSwerveModuleVelocities(speeds), SwerveDriveConstants.MAX_DRIVE_SPEED);
     
 
-    
-    leftFrontSwerveModule.setDesiredState(swerveModuleStates[0], true);
-    rightFrontSwerveModule.setDesiredState(swerveModuleStates[1], true);
-    rightRearSwerveModule.setDesiredState(swerveModuleStates[2], true);
-    leftRearSwerveModule.setDesiredState(swerveModuleStates[3], true);
+    leftFrontSwerveModule.setDesiredState(swerveModuleState[0], true);
+    rightFrontSwerveModule.setDesiredState(swerveModuleState[1], true);
+    rightRearSwerveModule.setDesiredState(swerveModuleState[2], true);
+    leftRearSwerveModule.setDesiredState(swerveModuleState[3], true);
   }
 
   /** Toggles forcing robot-relative driving (useful if the gyro is misbehaving). */
@@ -200,12 +196,13 @@ public class SwerveDrive implements Mechanism  {
    * @param desiredStates The desired SwerveModule states.
    */
   public void setModuleStates(SwerveModuleVelocity[] desiredStates) {
-    SwerveDriveKinematics.desaturateWheelVelocities(desiredStates, SwerveDriveConstants.MAX_DRIVE_SPEED);
+    
+    SwerveModuleVelocity[] scaledDesiredStates = SwerveDriveKinematics.desaturateWheelVelocities(desiredStates, SwerveDriveConstants.MAX_DRIVE_SPEED);
 
-    leftFrontSwerveModule.setDesiredState(desiredStates[0], true);
-    rightFrontSwerveModule.setDesiredState(desiredStates[1], true);
-    rightRearSwerveModule.setDesiredState(desiredStates[2], true);
-    leftRearSwerveModule.setDesiredState(desiredStates[3], true);
+    leftFrontSwerveModule.setDesiredState(scaledDesiredStates[0], true);
+    rightFrontSwerveModule.setDesiredState(scaledDesiredStates[1], true);
+    rightRearSwerveModule.setDesiredState(scaledDesiredStates[2], true);
+    leftRearSwerveModule.setDesiredState(scaledDesiredStates[3], true);
   }
 
   /** Points every wheel straight ahead at zero speed (useful for calibrating the encoder zeros). */
