@@ -157,13 +157,9 @@ public class SwerveModule{
         this.desiredState = desiredState;
         Rotation2d currentAngle = getSteerAngle();
 
-        // Copy first, because optimize() modifies the object it's called on
-        // (callers such as alignWheels() reuse one state object across modules)
-        SwerveModuleVelocity state = new SwerveModuleVelocity(desiredState.velocity, desiredState.angle);
-
         // Optimize the state to avoid rotating the wheel more than 90 degrees
         // (it may flip the angle by 180 and reverse the wheel speed instead)
-        state.optimize(currentAngle);
+        SwerveModuleVelocity state = desiredState.optimize(currentAngle);
 
         // Steering: command the wheel angle (degrees) directly. The SPARK runs the position PID.
         steerMotorPositionController.setSetpoint(state.angle.getDegrees(), SparkMax.ControlType.kPosition);
